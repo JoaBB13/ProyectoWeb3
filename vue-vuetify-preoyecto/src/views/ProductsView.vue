@@ -1,37 +1,44 @@
 <script setup>
-import { ref } from "vue";
-import ListaProductos from "@/components/EJ2_ListaProducts.vue";
-import Carrito from "@/components/EJ3_Carritominimo.vue";
+import { ref, onMounted } from 'vue'
+import ListaProductos from "@/components/EJ2_ListaProducts.vue"
+import Carrito from "@/components/EJ3_Carritominimo.vue"
+import DetailProductView from "@/views/DetailProductView.vue"
+import { productos as productosBase } from "@/data/productos"
 
 // Estado global del carrito
-const carrito = ref([]);
+const carrito = ref([])
 
 // Lista base de productos
-const productos = ref([
-  { id: 1, nombre: "Sillon", precio: 300, stock: 5 },
-  { id: 2, nombre: "Mesa", precio: 200, stock: 7 },
-  { id: 3, nombre: "Silla", precio: 100, stock: 12 },
-]);
+const productos = ref(productosBase)
 
 // Función para agregar item al carrito
 function agregarAlCarrito(id) {
-  const item = carrito.value.find((i) => i.id === id);
+  const item = carrito.value.find(i => i.id === id)
   if (item) {
-    item.cantidad++;
+    item.cantidad++
   } else {
-    carrito.value.push({ id, cantidad: 1 });
+    carrito.value.push({ id, cantidad: 1 })
   }
 }
 
 // Actualizar cantidad (+/-)
 function actualizarCantidad({ id, delta }) {
-  const item = carrito.value.find((i) => i.id === id);
-  if (!item) return;
-  item.cantidad += delta;
+  const item = carrito.value.find(i => i.id === id)
+  if (!item) return
+  item.cantidad += delta
   if (item.cantidad <= 0) {
-    carrito.value = carrito.value.filter((i) => i.id !== id);
+    carrito.value = carrito.value.filter(i => i.id !== id)
   }
 }
+
+// Restaurar scroll al volver del detalle
+onMounted(() => {
+  const scrollY = sessionStorage.getItem('scrollProductos')
+  if (scrollY) {
+    window.scrollTo(0, parseInt(scrollY))
+    sessionStorage.removeItem('scrollProductos')
+  }
+})
 </script>
 
 <template>
@@ -42,7 +49,11 @@ function actualizarCantidad({ id, delta }) {
         <v-card outlined>
           <v-card-title>Listado de Productos</v-card-title>
           <v-card-text>
-            <ListaProductos @add-to-cart="agregarAlCarrito" />
+            <!-- Pasamos productos al componente hijo -->
+            <ListaProductos
+              :productos="productos"
+              @add-to-cart="agregarAlCarrito"
+            />
           </v-card-text>
         </v-card>
       </v-col>

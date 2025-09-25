@@ -1,4 +1,18 @@
-<!-- src/views/DetailProductView.vue -->
+<script setup>
+import { useRouter, useRoute } from "vue-router"
+import { productos } from "@/data/productos"
+
+const router = useRouter()
+const route = useRoute()
+
+// Obtenemos el producto según el id de la ruta
+const producto = productos.find(p => p.id === parseInt(route.params.id))
+
+function volver() {
+  router.push("/productos")
+}
+</script>
+
 <template>
   <v-container class="pa-4" max-width="600">
     <v-card>
@@ -7,10 +21,15 @@
       </v-card-title>
 
       <v-card-text>
-        <v-alert type="info" border="left" colored-border>
-          Aquí se mostrará la información del producto seleccionado.
+        <v-alert v-if="!producto" type="error" border="left" colored-border>
+          Producto no encontrado
         </v-alert>
-        <!-- En el futuro, podés reemplazar esto con datos reales usando props o route params -->
+
+        <div v-else>
+          <p><strong>Nombre:</strong> {{ producto.nombre }}</p>
+          <p><strong>Precio:</strong> ${{ producto.precio }}</p>
+          <p><strong>Stock:</strong> {{ producto.stock }}</p>
+        </div>
       </v-card-text>
 
       <v-card-actions>
@@ -21,13 +40,3 @@
     </v-card>
   </v-container>
 </template>
-
-<script setup>
-import { useRouter } from 'vue-router'
-
-const router = useRouter()
-
-function volver() {
-  router.push('/productos') // Navega de vuelta a la lista de productos
-}
-</script>
